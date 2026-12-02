@@ -249,6 +249,7 @@
   .stat-teal{background:linear-gradient(135deg,#ECFEFF,#CFFAFE); border-color:#A5F3FC;} .stat-teal .value{color:#0E7490;} .stat-teal .stat-icon{background:linear-gradient(135deg,#22D3EE,#0891B2);}
   .stat-amber{background:linear-gradient(135deg,#FFFBEB,#FEF3C7); border-color:#FDE68A;} .stat-amber .value{color:#B45309;} .stat-amber .stat-icon{background:linear-gradient(135deg,#FBBF24,#D97706);}
   .stat-green{background:linear-gradient(135deg,#ECFDF5,#D1FAE5); border-color:#A7F3D0;} .stat-green .value{color:#047857;} .stat-green .stat-icon{background:linear-gradient(135deg,#34D399,#059669);}
+  .stat-violet{background:linear-gradient(135deg,#F5F3FF,#EDE9FE); border-color:#DDD6FE;} .stat-violet .value{color:#6D28D9;} .stat-violet .stat-icon{background:linear-gradient(135deg,#A78BFA,#7C3AED);}
   .stat-rose{background:linear-gradient(135deg,#FFF1F2,#FFE4E6); border-color:#FECDD3;} .stat-rose .value{color:#BE123C;} .stat-rose .stat-icon{background:linear-gradient(135deg,#FB7185,#E11D48);}
 
   /* panels: coloured top edge + coloured heading dot */
@@ -285,7 +286,7 @@
   /* layout polish */
   .btn{white-space:nowrap;}
   .btn svg{width:14px; height:14px; flex-shrink:0;}
-  .grid-stats{grid-template-columns:repeat(auto-fit,minmax(172px,1fr));}
+  .grid-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
   .stat-card .label{padding-right:44px;}
   .menu-btn svg{width:20px; height:20px; color:var(--navy); display:block;}
   @media (max-width: 880px){
@@ -338,7 +339,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.16.0";
+const APP_VERSION = "4.17.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -878,6 +879,7 @@ function renderDashboard(){
   const list = state.students;
   const totalStudents = list.length;
   const totalFee = list.reduce((a,s)=>a+Number(s.totalFee||0),0);
+  const totalDiscount = list.reduce((a,s)=>a+Math.min(Number(s.discount||0), Number(s.totalFee||0)),0);
   const totalCollected = list.reduce((a,s)=>a+computeDerived(s).paid,0);
   const totalDue = list.reduce((a,s)=>a+computeDerived(s).due,0);
   const newToday = list.filter(s=>isToday(s.admissionDate)).length;
@@ -904,9 +906,11 @@ function renderDashboard(){
     <div class="stat-card stat-indigo"><div class="stat-icon">🎓</div><div class="label">Total Students</div><div class="value">${totalStudents}</div></div>
     <div class="stat-card stat-teal"><div class="stat-icon">✨</div><div class="label">Today's Admissions</div><div class="value">${newToday}</div></div>
     <div class="stat-card stat-amber"><div class="stat-icon">📘</div><div class="label">Total Course Fee</div><div class="value">${fmtMoney(totalFee)}</div></div>
+    <div class="stat-card stat-violet"><div class="stat-icon">🏷️</div><div class="label">Total Discount</div><div class="value">${fmtMoney(totalDiscount)}</div></div>
     <div class="stat-card stat-green"><div class="stat-icon">💰</div><div class="label">Total Collected</div><div class="value">${fmtMoney(totalCollected)}</div></div>
     <div class="stat-card stat-rose"><div class="stat-icon">⏳</div><div class="label">Total Pending / Due</div><div class="value">${fmtMoney(totalDue)}</div></div>
   </div>
+  <div class="hint" style="margin:-14px 0 18px 2px;">Total Course Fee − Total Discount = Total Collected + Total Pending / Due</div>
 
   ${renderMonthlyChart()}
 
@@ -2383,4 +2387,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.16.0 — scan feature removed; admission form as before -->
+<!-- VERSION 4.17.0 — dashboard shows Total Discount (Fee − Discount = Collected + Due) -->
