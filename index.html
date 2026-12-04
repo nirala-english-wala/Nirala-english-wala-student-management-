@@ -339,7 +339,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.17.0";
+const APP_VERSION = "4.18.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -875,6 +875,69 @@ function renderMonthlyChart(){
   </div>
   `;
 }
+/* ---------- birthdays ---------- */
+function birthdayInfo(s, onDate){
+  if(!s.dateOfBirth) return null;
+  const p = String(s.dateOfBirth).split("-");
+  if(p.length !== 3) return null;
+  const y = +p[0], m = +p[1], d = +p[2];
+  if(!y || !m || !d) return null;
+  const leap = yy=>(yy%4===0 && yy%100!==0) || yy%400===0;
+  // a 29 Feb birthday is celebrated on 28 Feb in non-leap years
+  const bm = m, bd = (m===2 && d===29 && !leap(onDate.getFullYear())) ? 28 : d;
+  if(onDate.getMonth()+1 === bm && onDate.getDate() === bd) return { turning: onDate.getFullYear() - y };
+  return null;
+}
+function birthdayList(){
+  const today = new Date(), out = { today:[], soon:[] };
+  state.students.forEach(s=>{
+    const t = birthdayInfo(s, today);
+    if(t) out.today.push({ s, turning:t.turning });
+  });
+  for(let i=1;i<=7;i++){
+    const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i);
+    state.students.forEach(s=>{
+      const t = birthdayInfo(s, dt);
+      if(t) out.soon.push({ s, turning:t.turning, inDays:i, date:dt });
+    });
+  }
+  out.today.sort((a,b)=>a.s.name.localeCompare(b.s.name));
+  return out;
+}
+function birthdayWishLink(s, turning){
+  const first = String(s.name||"").trim().split(/\s+/)[0] || "Student";
+  const msg = `Happy Birthday ${first}! 🎂 Wishing you a wonderful year ahead and great success in your studies. — ${state.settings.instituteName}`;
+  const phone = String(s.studentWhatsapp || s.mobile || "").replace(/\D/g,"");
+  return `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`;
+}
+function renderBirthdays(){
+  const b = birthdayList();
+  if(!b.today.length && !b.soon.length) return "";
+  const todayStr_ = todayStr();
+  return `
+  <div class="panel">
+    <div class="panel-head"><h3>🎂 Birthdays</h3></div>
+    ${b.today.length ? b.today.map(({s,turning})=>{
+      const hasNum = !!(s.studentWhatsapp || s.mobile);
+      const wished = s.lastWishedDate === todayStr_;
+      return `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line-soft);">
+        <div>
+          <div class="cell-strong">${escapeHtml(s.name)}</div>
+          <div class="cell-muted">Class ${s.class} · ${streamsLabel(s)}${turning>0 ? " · turns "+turning : ""} · <b>today</b></div>
+        </div>
+        ${wished ? `<span class="badge badge-paid"><span class="badge-dot"></span>Wished</span>`
+                 : `<button class="btn btn-primary btn-sm" data-wish="${s.id}" ${hasNum?"":"disabled"} title="${hasNum?"":"No mobile/WhatsApp number saved"}">Wish on WhatsApp</button>`}
+      </div>`;
+    }).join("") : `<div class="cell-muted" style="padding:6px 0;">No birthdays today.</div>`}
+    ${b.soon.length ? `
+    <div class="cell-muted" style="margin:12px 0 4px 0; font-weight:600;">Coming up this week</div>
+    ${b.soon.map(({s,inDays,date})=>`<div style="display:flex; justify-content:space-between; gap:10px; padding:5px 0; font-size:13px;">
+      <span>${escapeHtml(s.name)} <span class="cell-muted">· Class ${s.class}</span></span>
+      <span class="cell-muted">${date.toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short"})}</span>
+    </div>`).join("")}` : ""}
+  </div>`;
+}
+
 function renderDashboard(){
   const list = state.students;
   const totalStudents = list.length;
@@ -911,6 +974,8 @@ function renderDashboard(){
     <div class="stat-card stat-rose"><div class="stat-icon">⏳</div><div class="label">Total Pending / Due</div><div class="value">${fmtMoney(totalDue)}</div></div>
   </div>
   <div class="hint" style="margin:-14px 0 18px 2px;">Total Course Fee − Total Discount = Total Collected + Total Pending / Due</div>
+
+  ${renderBirthdays()}
 
   ${renderMonthlyChart()}
 
@@ -1333,6 +1398,15 @@ function attachContentHandlers(){
   });
   document.querySelectorAll("[data-pay]").forEach(el=>{
     el.addEventListener("click", ()=> openPaymentForm(el.dataset.pay));
+  });
+  document.querySelectorAll("[data-wish]").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const st = state.students.find(x=>x.id===el.dataset.wish);
+      if(!st) return;
+      const info = birthdayInfo(st, new Date());
+      openExternal(birthdayWishLink(st, info ? info.turning : 0));
+      updateStudentDoc(st.id, { lastWishedDate: todayStr() });
+    });
   });
   document.querySelectorAll("[data-remind]").forEach(el=>{
     el.addEventListener("click", ()=>{
@@ -2387,4 +2461,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.17.0 — dashboard shows Total Discount (Fee − Discount = Collected + Due) -->
+<!-- VERSION 4.18.0 — dashboard Birthdays panel with one-tap WhatsApp wish -->
