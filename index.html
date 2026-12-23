@@ -339,7 +339,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.18.0";
+const APP_VERSION = "4.19.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -489,6 +489,9 @@ let state = {
   filterStream: "",
   filterYear: "",
   filterStatus: "",
+  rollClass: "12",
+  rollStream: "",
+  rollOnlyPending: true,
   reportTab: "classwise",
   sidebarOpen: false,
 };
@@ -727,7 +730,9 @@ function filteredStudents(){
       s.name.toLowerCase().includes(q) ||
       String(s.mobile).includes(q) ||
       s.id.toLowerCase().includes(q) ||
-      String(s.rollNumber||"").toLowerCase().includes(q)
+      String(s.rollNumber||"").toLowerCase().includes(q) ||
+      String(s.fatherName||s.guardianName||"").toLowerCase().includes(q) ||
+      String(s.motherName||"").toLowerCase().includes(q)
     );
   }
   return list.sort((a,b)=> new Date(b.admissionDate) - new Date(a.admissionDate));
@@ -1026,7 +1031,7 @@ function renderFilterBar(){
     <div class="filters-row">
       <div class="search-wrap">
         ${ICONS.search}
-        <input class="input" id="searchInput" placeholder="Search by name, mobile, roll no., or admission ID" value="${escapeHtml(state.search)}"/>
+        <input class="input" id="searchInput" placeholder="Search by name, parent's name, mobile, roll no., or admission ID" value="${escapeHtml(state.search)}"/>
       </div>
       <select class="input" id="filterClass">
         <option value="">All Classes</option>
@@ -1091,7 +1096,7 @@ function renderStudents(){
           return `<tr>
             <td class="cell-muted">${s.rollNumber? escapeHtml(s.rollNumber) : "—"}</td>
             <td class="cell-muted">${s.id}</td>
-            <td class="cell-strong" style="cursor:pointer;" data-view="${s.id}">${escapeHtml(s.name)}</td>
+            <td class="cell-strong" style="cursor:pointer;" data-view="${s.id}">${escapeHtml(s.name)}${(s.fatherName||s.guardianName)? `<div class="cell-muted" style="font-weight:400;">Father: ${escapeHtml(s.fatherName||s.guardianName)}</div>` : ""}</td>
             <td><span class="tag">${admissionYear(s)}</span></td>
             <td>Class ${s.class}</td>
             <td>${streamChips(getStreams(s))}</td>
@@ -1164,7 +1169,7 @@ function renderFees(){
           const days = daysOverdue(s);
           return `<tr>
             <td class="cell-muted">${s.id}</td>
-            <td class="cell-strong">${escapeHtml(s.name)}</td>
+            <td class="cell-strong">${escapeHtml(s.name)}${(s.fatherName||s.guardianName)? `<div class="cell-muted" style="font-weight:400;">Father: ${escapeHtml(s.fatherName||s.guardianName)}</div>` : ""}</td>
             <td>Class ${s.class} · ${streamsLabel(s)}</td>
             <td>${fmtMoney(s.totalFee)}</td>
             <td>${fmtMoney(d.paid)}</td>
@@ -1191,6 +1196,61 @@ function renderFees(){
 /* =========================================================
    REPORTS VIEW
    ========================================================= */
+/* ---------- class / roll-no wise fee report (printable) ---------- */
+function rollCompare(a, b){
+  const ra = String(a.rollNumber||"").trim(), rb = String(b.rollNumber||"").trim();
+  if(!ra && !rb) return String(a.name).localeCompare(String(b.name));
+  if(!ra) return 1;
+  if(!rb) return -1;
+  return ra.localeCompare(rb, undefined, { numeric:true, sensitivity:"base" }) || String(a.name).localeCompare(String(b.name));
+}
+function renderRollPending(list){
+  const cls = state.rollClass, st = state.rollStream, only = state.rollOnlyPending;
+  let rows = list.filter(s=> (!cls || s.class===cls) && (!st || getStreams(s).indexOf(st) >= 0));
+  if(only) rows = rows.filter(s=>computeDerived(s).due > 0);
+  rows = rows.slice().sort(rollCompare);
+  const totalDue = rows.reduce((a,s)=>a+computeDerived(s).due, 0);
+  const title = `${cls ? "Class "+cls : "All Classes"}${st ? " · "+st : ""} — ${only ? "Pending Fee" : "Fee Status"} (Roll No. wise)`;
+  return `
+  <div class="panel">
+    <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+      <select class="input" style="width:auto;" data-roll-class>
+        <option value="">All Classes</option>
+        ${CLASSES.map(c=>`<option value="${c}" ${cls===c?"selected":""}>Class ${c}</option>`).join("")}
+      </select>
+      <select class="input" style="width:auto;" data-roll-stream>
+        <option value="">All Streams</option>
+        ${STREAMS.map(x=>`<option value="${x}" ${st===x?"selected":""}>${x}</option>`).join("")}
+      </select>
+      <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500;">
+        <input type="checkbox" data-roll-pending ${only?"checked":""} style="width:16px; height:16px;"/> Only students with pending fee
+      </label>
+      <span class="hint">Use the <b>Print report</b> button above to print this list.</span>
+    </div>
+    <div class="panel-head"><h3>${escapeHtml(title)}</h3></div>
+    <div class="hint" style="margin-bottom:10px;">${escapeHtml(state.settings.instituteName)} · Printed on ${fmtDate(todayStr())} · ${rows.length} student${rows.length===1?"":"s"} · Total pending ${fmtMoney(totalDue)}</div>
+    <table>
+      <thead><tr><th>Roll No.</th><th>Name</th><th>Father's Name</th><th>Guardian Mobile</th><th>Net Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+        ${rows.length ? rows.map(s=>{
+          const d = computeDerived(s);
+          return `<tr>
+            <td class="cell-strong">${s.rollNumber? escapeHtml(s.rollNumber) : "—"}</td>
+            <td class="cell-strong">${escapeHtml(s.name)}</td>
+            <td>${escapeHtml(s.fatherName||s.guardianName||"—")}</td>
+            <td>${escapeHtml(s.guardianMobile||s.guardianWhatsapp||s.mobile||"—")}</td>
+            <td>${fmtMoney(d.netFee)}</td>
+            <td>${fmtMoney(d.paid)}</td>
+            <td class="cell-strong">${fmtMoney(d.due)}</td>
+            <td>${statusBadge(d.status)}</td>
+          </tr>`;
+        }).join("") + `<tr><td colspan="6" style="text-align:right; font-weight:700; padding-top:12px;">Total pending</td><td class="cell-strong" style="padding-top:12px;">${fmtMoney(totalDue)}</td><td></td></tr>`
+        : `<tr class="empty-row"><td colspan="8">No students match${only ? " — nobody has pending fee here." : "."}</td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+
 function renderReports(){
   const tabs = [
     ["yearwise","Batch / Year-wise"],
@@ -1201,6 +1261,7 @@ function renderReports(){
     ["payments","Payment History"],
     ["admissions","Admission History"],
     ["readmission","Re-admission Tracker"],
+    ["rollpending","Roll-wise Pending"],
   ];
   let body = "";
   const list = state.students;
@@ -1299,6 +1360,8 @@ function renderReports(){
       }).join("") : `<tr class="empty-row"><td colspan="5">No Class 11 students on record.</td></tr>`}</tbody></table>
     </div>`;
   }
+
+  if(state.reportTab==="rollpending") body = renderRollPending(list);
 
   return `
   <div class="panel no-print">
@@ -1399,6 +1462,12 @@ function attachContentHandlers(){
   document.querySelectorAll("[data-pay]").forEach(el=>{
     el.addEventListener("click", ()=> openPaymentForm(el.dataset.pay));
   });
+  const rollC = document.querySelector("[data-roll-class]");
+  if(rollC) rollC.addEventListener("change", e=>{ state.rollClass = e.target.value; render(); });
+  const rollS = document.querySelector("[data-roll-stream]");
+  if(rollS) rollS.addEventListener("change", e=>{ state.rollStream = e.target.value; render(); });
+  const rollP = document.querySelector("[data-roll-pending]");
+  if(rollP) rollP.addEventListener("change", e=>{ state.rollOnlyPending = e.target.checked; render(); });
   document.querySelectorAll("[data-wish]").forEach(el=>{
     el.addEventListener("click", ()=>{
       const st = state.students.find(x=>x.id===el.dataset.wish);
@@ -2461,4 +2530,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.18.0 — dashboard Birthdays panel with one-tap WhatsApp wish -->
+<!-- VERSION 4.19.0 — Roll-wise pending fee report (printable) per class/stream; search by parent names -->
