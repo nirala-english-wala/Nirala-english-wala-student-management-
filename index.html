@@ -339,7 +339,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.19.0";
+const APP_VERSION = "4.20.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -491,6 +491,7 @@ let state = {
   filterStatus: "",
   rollClass: "12",
   rollStream: "",
+  rollBatch: "",
   rollOnlyPending: true,
   reportTab: "classwise",
   sidebarOpen: false,
@@ -1205,12 +1206,15 @@ function rollCompare(a, b){
   return ra.localeCompare(rb, undefined, { numeric:true, sensitivity:"base" }) || String(a.name).localeCompare(String(b.name));
 }
 function renderRollPending(list){
-  const cls = state.rollClass, st = state.rollStream, only = state.rollOnlyPending;
-  let rows = list.filter(s=> (!cls || s.class===cls) && (!st || getStreams(s).indexOf(st) >= 0));
+  const cls = state.rollClass, st = state.rollStream, bt = state.rollBatch, only = state.rollOnlyPending;
+  let rows = list.filter(s=> (!cls || s.class===cls) && (!st || getStreams(s).indexOf(st) >= 0)
+    && (!bt || (bt === "__none__" ? !s.batchId : s.batchId === bt)));
+  const batchObj = (bt && bt !== "__none__") ? getBatch(bt) : null;
+  const batchLabel = bt === "__none__" ? "No batch assigned" : (batchObj ? `${batchObj.name}${batchObj.time ? " ("+batchObj.time+")" : ""}` : "");
   if(only) rows = rows.filter(s=>computeDerived(s).due > 0);
   rows = rows.slice().sort(rollCompare);
   const totalDue = rows.reduce((a,s)=>a+computeDerived(s).due, 0);
-  const title = `${cls ? "Class "+cls : "All Classes"}${st ? " · "+st : ""} — ${only ? "Pending Fee" : "Fee Status"} (Roll No. wise)`;
+  const title = `${cls ? "Class "+cls : "All Classes"}${st ? " · "+st : ""}${batchLabel ? " · "+batchLabel : ""} — ${only ? "Pending Fee" : "Fee Status"} (Roll No. wise)`;
   return `
   <div class="panel">
     <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
@@ -1222,6 +1226,11 @@ function renderRollPending(list){
         <option value="">All Streams</option>
         ${STREAMS.map(x=>`<option value="${x}" ${st===x?"selected":""}>${x}</option>`).join("")}
       </select>
+      <select class="input" style="width:auto;" data-roll-batch>
+        <option value="">All Batches</option>
+        ${(state.batches||[]).map(b=>`<option value="${b.id}" ${bt===b.id?"selected":""}>${escapeHtml(b.name)}${b.time ? " — "+escapeHtml(b.time) : ""}</option>`).join("")}
+        <option value="__none__" ${bt==="__none__"?"selected":""}>No batch assigned</option>
+      </select>
       <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500;">
         <input type="checkbox" data-roll-pending ${only?"checked":""} style="width:16px; height:16px;"/> Only students with pending fee
       </label>
@@ -1230,7 +1239,7 @@ function renderRollPending(list){
     <div class="panel-head"><h3>${escapeHtml(title)}</h3></div>
     <div class="hint" style="margin-bottom:10px;">${escapeHtml(state.settings.instituteName)} · Printed on ${fmtDate(todayStr())} · ${rows.length} student${rows.length===1?"":"s"} · Total pending ${fmtMoney(totalDue)}</div>
     <table>
-      <thead><tr><th>Roll No.</th><th>Name</th><th>Father's Name</th><th>Guardian Mobile</th><th>Net Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+      <thead><tr><th>Roll No.</th><th>Name</th><th>Father's Name</th>${bt ? "" : "<th>Batch</th>"}<th>Guardian Mobile</th><th>Net Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(s=>{
           const d = computeDerived(s);
@@ -1238,14 +1247,15 @@ function renderRollPending(list){
             <td class="cell-strong">${s.rollNumber? escapeHtml(s.rollNumber) : "—"}</td>
             <td class="cell-strong">${escapeHtml(s.name)}</td>
             <td>${escapeHtml(s.fatherName||s.guardianName||"—")}</td>
+            ${bt ? "" : `<td>${getBatch(s.batchId) ? escapeHtml(getBatch(s.batchId).name) : "—"}</td>`}
             <td>${escapeHtml(s.guardianMobile||s.guardianWhatsapp||s.mobile||"—")}</td>
             <td>${fmtMoney(d.netFee)}</td>
             <td>${fmtMoney(d.paid)}</td>
             <td class="cell-strong">${fmtMoney(d.due)}</td>
             <td>${statusBadge(d.status)}</td>
           </tr>`;
-        }).join("") + `<tr><td colspan="6" style="text-align:right; font-weight:700; padding-top:12px;">Total pending</td><td class="cell-strong" style="padding-top:12px;">${fmtMoney(totalDue)}</td><td></td></tr>`
-        : `<tr class="empty-row"><td colspan="8">No students match${only ? " — nobody has pending fee here." : "."}</td></tr>`}
+        }).join("") + `<tr><td colspan="${bt ? 5 : 6}" style="text-align:right; font-weight:700; padding-top:12px;">Total pending</td><td class="cell-strong" style="padding-top:12px;">${fmtMoney(totalDue)}</td><td></td></tr>`
+        : `<tr class="empty-row"><td colspan="9">No students match${only ? " — nobody has pending fee here." : "."}</td></tr>`}
       </tbody>
     </table>
   </div>`;
@@ -1466,6 +1476,8 @@ function attachContentHandlers(){
   if(rollC) rollC.addEventListener("change", e=>{ state.rollClass = e.target.value; render(); });
   const rollS = document.querySelector("[data-roll-stream]");
   if(rollS) rollS.addEventListener("change", e=>{ state.rollStream = e.target.value; render(); });
+  const rollB = document.querySelector("[data-roll-batch]");
+  if(rollB) rollB.addEventListener("change", e=>{ state.rollBatch = e.target.value; render(); });
   const rollP = document.querySelector("[data-roll-pending]");
   if(rollP) rollP.addEventListener("change", e=>{ state.rollOnlyPending = e.target.checked; render(); });
   document.querySelectorAll("[data-wish]").forEach(el=>{
@@ -2530,4 +2542,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.19.0 — Roll-wise pending fee report (printable) per class/stream; search by parent names -->
+<!-- VERSION 4.20.0 — Roll-wise pending report: class + stream + batch/time filters, printable; search by parent names -->
