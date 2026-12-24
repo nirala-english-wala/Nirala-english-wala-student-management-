@@ -298,6 +298,8 @@
   @media print{ body.sheet-mode > *:not(#blankSheetHost){display:none !important;} body.sheet-mode #blankSheetHost{display:block !important;} }
 
   @media print{
+    .roll-report table{font-size:10.5px;}
+    .roll-report th, .roll-report td{padding:5px 4px !important;}
     .sidebar, .topbar .btn, .no-print, .menu-btn{display:none !important;}
     body{background:#fff;}
     .panel{border:none; box-shadow:none;}
@@ -339,7 +341,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.20.0";
+const APP_VERSION = "4.21.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -1216,7 +1218,7 @@ function renderRollPending(list){
   const totalDue = rows.reduce((a,s)=>a+computeDerived(s).due, 0);
   const title = `${cls ? "Class "+cls : "All Classes"}${st ? " · "+st : ""}${batchLabel ? " · "+batchLabel : ""} — ${only ? "Pending Fee" : "Fee Status"} (Roll No. wise)`;
   return `
-  <div class="panel">
+  <div class="panel roll-report">
     <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
       <select class="input" style="width:auto;" data-roll-class>
         <option value="">All Classes</option>
@@ -1239,12 +1241,13 @@ function renderRollPending(list){
     <div class="panel-head"><h3>${escapeHtml(title)}</h3></div>
     <div class="hint" style="margin-bottom:10px;">${escapeHtml(state.settings.instituteName)} · Printed on ${fmtDate(todayStr())} · ${rows.length} student${rows.length===1?"":"s"} · Total pending ${fmtMoney(totalDue)}</div>
     <table>
-      <thead><tr><th>Roll No.</th><th>Name</th><th>Father's Name</th>${bt ? "" : "<th>Batch</th>"}<th>Guardian Mobile</th><th>Net Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+      <thead><tr><th>Roll No.</th><th>Admission ID</th><th>Name</th><th>Father's Name</th>${bt ? "" : "<th>Batch</th>"}<th>Guardian Mobile</th><th>Net Fee</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
       <tbody>
         ${rows.length ? rows.map(s=>{
           const d = computeDerived(s);
           return `<tr>
             <td class="cell-strong">${s.rollNumber? escapeHtml(s.rollNumber) : "—"}</td>
+            <td class="cell-muted" style="white-space:nowrap;">${s.id}</td>
             <td class="cell-strong">${escapeHtml(s.name)}</td>
             <td>${escapeHtml(s.fatherName||s.guardianName||"—")}</td>
             ${bt ? "" : `<td>${getBatch(s.batchId) ? escapeHtml(getBatch(s.batchId).name) : "—"}</td>`}
@@ -1254,8 +1257,8 @@ function renderRollPending(list){
             <td class="cell-strong">${fmtMoney(d.due)}</td>
             <td>${statusBadge(d.status)}</td>
           </tr>`;
-        }).join("") + `<tr><td colspan="${bt ? 5 : 6}" style="text-align:right; font-weight:700; padding-top:12px;">Total pending</td><td class="cell-strong" style="padding-top:12px;">${fmtMoney(totalDue)}</td><td></td></tr>`
-        : `<tr class="empty-row"><td colspan="9">No students match${only ? " — nobody has pending fee here." : "."}</td></tr>`}
+        }).join("") + `<tr><td colspan="${bt ? 6 : 7}" style="text-align:right; font-weight:700; padding-top:12px;">Total pending</td><td class="cell-strong" style="padding-top:12px;">${fmtMoney(totalDue)}</td><td></td></tr>`
+        : `<tr class="empty-row"><td colspan="10">No students match${only ? " — nobody has pending fee here." : "."}</td></tr>`}
       </tbody>
     </table>
   </div>`;
@@ -2542,4 +2545,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.20.0 — Roll-wise pending report: class + stream + batch/time filters, printable; search by parent names -->
+<!-- VERSION 4.21.0 — roll-wise report shows Admission ID next to Roll No. -->
