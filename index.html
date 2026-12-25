@@ -295,7 +295,24 @@
     .topbar .btn{padding:9px 12px; font-size:12.5px;}
   }
 
-  @media print{ body.sheet-mode > *:not(#blankSheetHost){display:none !important;} body.sheet-mode #blankSheetHost{display:block !important;} }
+
+  /* ---- Christmas touches: switch on by themselves 22–26 December ---- */
+  .xmas-lights{height:16px; background-image:
+      radial-gradient(circle at 12px 9px,#EF5350 4.5px,transparent 5.5px),
+      radial-gradient(circle at 44px 9px,#FFCA28 4.5px,transparent 5.5px),
+      radial-gradient(circle at 76px 9px,#66BB6A 4.5px,transparent 5.5px),
+      radial-gradient(circle at 108px 9px,#42A5F5 4.5px,transparent 5.5px);
+    background-size:128px 16px; background-repeat:repeat-x; background-color:#fff; border-bottom:1px solid #EFE3E3;
+    animation:xmasTwinkle 1.8s ease-in-out infinite alternate;}
+  @keyframes xmasTwinkle{from{opacity:.6} to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .xmas-lights{animation:none;} }
+  body.xmas .topbar::after{background:repeating-linear-gradient(90deg,#C62828 0 18px,#fff 18px 24px,#2E7D32 24px 42px,#fff 42px 48px);}
+  body.xmas .topbar h1{background:linear-gradient(90deg,#B71C1C,#1B5E20); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  body.xmas .panel-head h3::before{background:linear-gradient(135deg,#C62828,#2E7D32);}
+  body.xmas .navitem.active{border-color:rgba(239,83,80,.75);}
+  body.xmas #lockScreen{background:linear-gradient(135deg,#0B3F67 0%,#1B5E20 55%,#B71C1C 100%);}
+  .xmas-greeting{background:linear-gradient(135deg,#FFEBEE,#E8F5E9); border:1px solid #F3C6C6; border-radius:14px; padding:12px 16px; margin-bottom:16px; display:flex; align-items:center; gap:12px; font-size:13.5px; line-height:1.5; color:#7F1D1D;}
+  .xmas-greeting .tree{font-size:28px; line-height:1;}
 
   @media print{
     .roll-report table{font-size:10.5px;}
@@ -341,7 +358,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.21.0";
+const APP_VERSION = "4.22.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -765,7 +782,18 @@ function navItem(id, icon, label){
   return `<div class="navitem ${active}" data-nav="${id}">${icon}<span>${label}</span></div>`;
 }
 
+/* ---------- Christmas (22–26 Dec) ---------- */
+function isChristmasSeason(){
+  const d = new Date(), m = d.getMonth()+1, day = d.getDate();
+  return m === 12 && day >= 22 && day <= 26;
+}
+function xmasLights(){ return isChristmasSeason() ? `<div class="xmas-lights no-print"></div>` : ""; }
+function xmasGreeting(){
+  return isChristmasSeason() ? `<div class="xmas-greeting no-print"><span class="tree">🎄</span><span><b>Merry Christmas!</b> Wishing all our students, parents and teachers a joyful day and a wonderful year ahead. 🎅</span></div>` : "";
+}
+
 function render(){
+  document.body.classList.toggle("xmas", isChristmasSeason());
   const app = document.getElementById("app");
   if(!state.loaded){
     app.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100vh;width:100%;color:var(--muted);font-family:'Inter',sans-serif;">Loading records…</div>`;
@@ -799,10 +827,12 @@ function render(){
       <div class="sidebar-foot">
         Classes tracked: 11 &amp; 12<br/>Streams: English &amp; Arts
         <div style="margin-top:10px; opacity:.8;">Ledger version ${APP_VERSION}</div>
+        ${isChristmasSeason() ? `<div style="margin-top:8px;">🎄 Merry Christmas</div>` : ""}
         <div style="margin-top:10px;"><a href="#" id="signOutLink" style="color:#AEC6DC; text-decoration:underline;">Sign out</a></div>
       </div>
     </div>
     <div class="main">
+      ${xmasLights()}
       <div class="topbar">
         <div style="display:flex; align-items:center; gap:12px;">
           <button class="menu-btn" id="menuBtn">${ICONS.menu}</button>
@@ -973,6 +1003,7 @@ function renderDashboard(){
   const groupRows = Object.values(byGroup).sort((a,b)=> a.class.localeCompare(b.class) || a.label.localeCompare(b.label));
 
   return `
+  ${xmasGreeting()}
   <div class="grid-stats">
     <div class="stat-card stat-indigo"><div class="stat-icon">🎓</div><div class="label">Total Students</div><div class="value">${totalStudents}</div></div>
     <div class="stat-card stat-teal"><div class="stat-icon">✨</div><div class="label">Today's Admissions</div><div class="value">${newToday}</div></div>
@@ -2480,6 +2511,7 @@ function confirmDelete(studentId){
 }
 
 function showLockScreen(){
+  document.body.classList.toggle("xmas", isChristmasSeason());
   if(document.getElementById("lockScreen")) return;
   const wrap = document.createElement("div");
   wrap.id = "lockScreen";
@@ -2487,6 +2519,7 @@ function showLockScreen(){
     <div class="lock-card">
       <img src="${LOGO_SRC}" alt="logo"/>
       <h2>Nirala English Wala &amp; Arts Classes</h2>
+      ${isChristmasSeason() ? `<div style="font-size:13px; font-weight:600; color:#B71C1C; margin:-2px 0 10px 0;">🎄 Merry Christmas 🎅</div>` : ""}
       <p>Sign in to open the admissions &amp; fee ledger</p>
       <form id="lockForm">
         <input class="input" type="email" id="lockEmail" placeholder="Email" autocomplete="username" autofocus />
@@ -2545,4 +2578,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.21.0 — roll-wise report shows Admission ID next to Roll No. -->
+<!-- VERSION 4.22.0 — Christmas touches (lights, greeting, red/green accents), on automatically 22-26 Dec -->
