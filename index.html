@@ -296,94 +296,48 @@
   }
 
 
-  /* ---- New Year look: on automatically 1-10 January. Night-sky theme, screen only (printing stays plain) ---- */
+  /* ---- New Year look: on automatically 1-10 January ---- */
+  body.ny .sidebar{background:
+      radial-gradient(1.6px 1.6px at 22px 34px,#fff,transparent),
+      radial-gradient(1.2px 1.2px at 74px 96px,#FFE9A8,transparent),
+      radial-gradient(1.6px 1.6px at 128px 22px,#fff,transparent),
+      radial-gradient(1.2px 1.2px at 168px 128px,#fff,transparent),
+      radial-gradient(1.4px 1.4px at 46px 150px,#FFE9A8,transparent),
+      linear-gradient(185deg,#0A1633 0%,#142A5C 52%,#2B1B5E 100%);
+    background-size:190px 170px,190px 170px,190px 170px,190px 170px,190px 170px,100% 100%;}
+  body.ny .topbar::after{background:repeating-linear-gradient(90deg,#D4AF37 0 16px,#fff 16px 22px,#9AA5B8 22px 38px,#fff 38px 44px);}
+  body.ny .topbar h1{background:linear-gradient(90deg,#0B1F4D,#8A6D1D); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  body.ny .panel-head h3::before{background:linear-gradient(135deg,#D4AF37,#4F46E5);}
+  body.ny #lockScreen{background:linear-gradient(135deg,#0A1633 0%,#2B1B5E 60%,#7A5C12 100%);}
+
   @media screen{
-    body.ny{
-      color-scheme:dark;
-      --paper:#0A1128; --panel:#111B3A; --line:#26366A; --line-soft:#1B2852;
-      --text:#EAF0FF; --muted:#A9B7E0; --muted-2:#8092C4; --ink:#060C1E;
-      background-color:#0A1128;
-      background-image:
-        radial-gradient(circle at 88% -4%, rgba(232,200,79,.28), transparent 38%),
-        radial-gradient(circle at 8% -2%, rgba(124,58,237,.36), transparent 42%),
-        radial-gradient(circle at 70% 22%, rgba(56,189,248,.10), transparent 30%),
-        radial-gradient(3px 3px at 30px 40px, #E8C84F, transparent),
-        radial-gradient(2.5px 2.5px at 150px 120px, #FB7185, transparent),
-        radial-gradient(2.5px 2.5px at 210px 30px, #38BDF8, transparent),
-        radial-gradient(2px 2px at 90px 170px, #FFFFFF, transparent),
-        linear-gradient(180deg,#0A1128,#0D1734);
-      background-size:auto,auto,auto,260px 220px,260px 220px,260px 220px,260px 220px,100% 100%;
-      background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,repeat,repeat,no-repeat;
-    }
-    body.ny ::selection{background:#E8C84F; color:#0A1128;}
-
-    /* sidebar + top bar */
-    body.ny .sidebar{background:
-        radial-gradient(1.6px 1.6px at 22px 34px,#fff,transparent),
-        radial-gradient(1.2px 1.2px at 74px 96px,#FFE9A8,transparent),
-        radial-gradient(1.6px 1.6px at 128px 22px,#fff,transparent),
-        radial-gradient(1.2px 1.2px at 168px 128px,#fff,transparent),
-        radial-gradient(1.4px 1.4px at 46px 150px,#FFE9A8,transparent),
-        linear-gradient(185deg,#070E26 0%,#101F4F 55%,#24174F 100%);
-      background-size:190px 170px,190px 170px,190px 170px,190px 170px,190px 170px,100% 100%;}
+    body.ny{background:linear-gradient(160deg,#ECEFFB 0%,#F2ECFA 52%,#FFF5DD 100%);}
     body.ny .brand .title{color:#FFE9A8;}
-    body.ny .navitem.active{background:linear-gradient(90deg,rgba(232,200,79,.38),rgba(255,255,255,.08)); border-color:rgba(232,200,79,.85);}
-    body.ny .topbar{background:#0E1736; box-shadow:0 1px 0 #26366A;}
-    body.ny .topbar::after{background:repeating-linear-gradient(90deg,#E8C84F 0 16px,#fff 16px 22px,#9AA5B8 22px 38px,#fff 38px 44px);}
-    body.ny .topbar h1{background:linear-gradient(90deg,#FFE9A8,#E8C84F 55%,#FFFFFF); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
-    body.ny .menu-btn{border-color:#34437A;}
-    body.ny .menu-btn svg{color:#FFE9A8;}
-
-    /* buttons + inputs */
-    body.ny .btn-primary{background:linear-gradient(135deg,#F0D25A,#C8921B); color:#1A1200; box-shadow:0 3px 12px rgba(232,200,79,.35);}
-    body.ny .btn-primary:hover{background:linear-gradient(135deg,#E3C44B,#B8820F);}
-    body.ny .btn-ghost{background:rgba(255,255,255,.05); color:#DCE4FF; border-color:#34437A;}
-    body.ny .btn-ghost:hover{background:rgba(232,200,79,.14); border-color:#E8C84F; color:#FFE9A8;}
-    body.ny .btn-danger{background:rgba(251,113,133,.16); color:#FF9DB3;}
-    body.ny .btn-danger:hover{background:rgba(251,113,133,.28);}
-    body.ny .input, body.ny select.input{background:#0C1431; color:var(--text); border-color:#2E3F78;}
-    body.ny .input::placeholder{color:#7F8FBF;}
-    body.ny select.input option{background:#0C1431; color:#EAF0FF;}
-    body.ny .input:focus, body.ny select.input:focus{border-color:#E8C84F; box-shadow:0 0 0 3px rgba(232,200,79,.22);}
-
-    /* dashboard cards */
-    body.ny .stat-card .label{color:#B8C4EA;}
-    body.ny .stat-indigo{background:linear-gradient(135deg,#1C2D6E,#14214F); border-color:#34489A;} body.ny .stat-indigo .value{color:#C3D2FF;} body.ny .stat-indigo .stat-icon{background:linear-gradient(135deg,#5B6CF0,#3040B8);}
-    body.ny .stat-teal{background:linear-gradient(135deg,#283354,#1D2644); border-color:#3A486F;} body.ny .stat-teal .value{color:#DCE3F5;} body.ny .stat-teal .stat-icon{background:linear-gradient(135deg,#AEBBD0,#7688A6);}
-    body.ny .stat-amber{background:linear-gradient(135deg,#4D3C0B,#352A08); border-color:#7A6116;} body.ny .stat-amber .value{color:#FFE08A;} body.ny .stat-amber .stat-icon{background:linear-gradient(135deg,#F0D25A,#B8860B);}
-    body.ny .stat-violet{background:linear-gradient(135deg,#3A2267,#2A1A4D); border-color:#5A3FA0;} body.ny .stat-violet .value{color:#E2CFFF;} body.ny .stat-violet .stat-icon{background:linear-gradient(135deg,#A78BFA,#6D28D9);}
-    body.ny .stat-green{background:linear-gradient(135deg,#0F4030,#0B2F24); border-color:#1F7A56;} body.ny .stat-green .value{color:#8FF0BD;} body.ny .stat-green .stat-icon{background:linear-gradient(135deg,#34D399,#15803D);}
-    body.ny .stat-rose{background:linear-gradient(135deg,#4D1729,#371120); border-color:#8A2A47;} body.ny .stat-rose .value{color:#FFA5B8;} body.ny .stat-rose .stat-icon{background:linear-gradient(135deg,#FB7185,#BE123C);}
-    body.ny .panel{border-color:var(--line); box-shadow:inset 0 3px 0 0 #E8C84F, 0 6px 18px rgba(0,0,0,.35);}
-    body.ny #content > .panel:nth-child(4n+2){box-shadow:inset 0 3px 0 0 #6366F1, 0 6px 18px rgba(0,0,0,.35);}
-    body.ny #content > .panel:nth-child(4n+3){box-shadow:inset 0 3px 0 0 #94A3B8, 0 6px 18px rgba(0,0,0,.35);}
-    body.ny #content > .panel:nth-child(4n+4){box-shadow:inset 0 3px 0 0 #A855F7, 0 6px 18px rgba(0,0,0,.35);}
-    body.ny .panel-head h3::before{background:linear-gradient(135deg,#E8C84F,#A855F7);}
-    body.ny .mbar-on{background:linear-gradient(180deg,#F0D25A,#6366F1) !important;}
-    body.ny .fee-bar-fill{background:linear-gradient(90deg,#E8C84F,#34D399);}
-
-    /* tables, chips, badges (not inside printable slips / receipts) */
-    body.ny thead th:not(#receiptPrintArea *){background:linear-gradient(180deg,#1E2C60,#17234E); color:#F4D77A; border-bottom:1px solid #34437A;}
-    body.ny tbody tr:hover:not(#receiptPrintArea *){background:#172247;}
-    body.ny .kv .k:not(#receiptPrintArea *){color:#93A4D6;}
-    body.ny .tag:not(.tag-english):not(.tag-arts):not(.tag-hindi):not(#receiptPrintArea *){background:rgba(232,200,79,.16); color:#F4D77A;}
-    body.ny .tag-english:not(#receiptPrintArea *){background:rgba(96,165,250,.2); color:#A8CBFF;}
-    body.ny .tag-arts:not(#receiptPrintArea *){background:rgba(192,132,252,.2); color:#DDBBFF;}
-    body.ny .tag-hindi:not(#receiptPrintArea *){background:rgba(251,146,60,.2); color:#FFC591;}
-    body.ny .badge-paid:not(#receiptPrintArea *){background:rgba(52,211,153,.18); color:#7DF0B8;}
-    body.ny .badge-partial:not(#receiptPrintArea *){background:rgba(251,191,36,.18); color:#FFD36B;}
-    body.ny .badge-due:not(#receiptPrintArea *){background:rgba(251,113,133,.2); color:#FF9DB3;}
-
-    /* pop-ups + login */
-    body.ny .overlay{background:rgba(3,7,20,.72);}
-    body.ny .modal{background:#111B3A; box-shadow:inset 0 5px 0 0 #E8C84F, 0 20px 60px rgba(0,0,0,.6);}
-    body.ny .modal-head h2{background:linear-gradient(90deg,#FFE9A8,#E8C84F); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
-    body.ny .modal-close{color:#A9B7E0;}
-    body.ny #receiptPrintArea{--text:#152436; --muted:#5C7086; --muted-2:#8CA0B3; --line:#D7E2EC; --line-soft:#E7EEF4; background:#fff; color:#152436;}
-    body.ny #lockScreen{background:linear-gradient(135deg,#070E26 0%,#24174F 58%,#7A5C12 100%);}
-    body.ny .lock-card{background:#111B3A; border:1px solid #2E3F78; box-shadow:inset 0 6px 0 0 #E8C84F, 0 24px 60px rgba(0,0,0,.6);}
+    body.ny .navitem.active{background:linear-gradient(90deg,rgba(212,175,55,.40),rgba(255,255,255,.10)); border-color:rgba(232,200,79,.85);}
+    body.ny .btn-primary{background:linear-gradient(135deg,#E8C84F,#C8921B); color:#1F1500; box-shadow:0 3px 10px rgba(200,146,27,.35);}
+    body.ny .btn-primary:hover{background:linear-gradient(135deg,#D9B93F,#B8820F);}
+    body.ny .btn-ghost{color:#2B2F6B; border-color:#D9D6EE;}
+    body.ny .btn-ghost:hover{background:#FBF6E4; border-color:#C9A227; color:#7A5B0B;}
+    body.ny .input:focus, body.ny select.input:focus{border-color:#C9A227; box-shadow:0 0 0 3px rgba(201,162,39,.2);}
+    body.ny .stat-indigo{background:linear-gradient(135deg,#E9EDFC,#D8DFF7); border-color:#BFC9F0;} body.ny .stat-indigo .value{color:#1E2F7A;} body.ny .stat-indigo .stat-icon{background:linear-gradient(135deg,#3B4CCA,#1E2F7A);}
+    body.ny .stat-teal{background:linear-gradient(135deg,#F4F5F9,#E4E7EF); border-color:#CDD2DF;} body.ny .stat-teal .value{color:#4A5470;} body.ny .stat-teal .stat-icon{background:linear-gradient(135deg,#94A3B8,#64748B);}
+    body.ny .stat-amber{background:linear-gradient(135deg,#FFF8E1,#FBEBB5); border-color:#F0D77E;} body.ny .stat-amber .value{color:#8A6410;} body.ny .stat-amber .stat-icon{background:linear-gradient(135deg,#E8C84F,#B8860B);}
+    body.ny .stat-violet{background:linear-gradient(135deg,#F6EEFF,#EBDCFB); border-color:#D8C0F5;} body.ny .stat-violet .value{color:#5B21B6;} body.ny .stat-violet .stat-icon{background:linear-gradient(135deg,#A78BFA,#6D28D9);}
+    body.ny .stat-green{background:linear-gradient(135deg,#E8F6EE,#CFEBDA); border-color:#A9D9BE;} body.ny .stat-green .value{color:#17653A;} body.ny .stat-green .stat-icon{background:linear-gradient(135deg,#34D399,#15803D);}
+    body.ny .stat-rose{background:linear-gradient(135deg,#FDEDF0,#FADADF); border-color:#F2B8C2;} body.ny .stat-rose .value{color:#A3152E;} body.ny .stat-rose .stat-icon{background:linear-gradient(135deg,#FB7185,#BE123C);}
+    body.ny .panel{box-shadow:inset 0 3px 0 0 #D4AF37, 0 3px 12px rgba(40,60,120,.05);}
+    body.ny #content > .panel:nth-child(4n+2){box-shadow:inset 0 3px 0 0 #4F46E5, 0 3px 12px rgba(40,60,120,.05);}
+    body.ny #content > .panel:nth-child(4n+3){box-shadow:inset 0 3px 0 0 #94A3B8, 0 3px 12px rgba(40,60,120,.05);}
+    body.ny #content > .panel:nth-child(4n+4){box-shadow:inset 0 3px 0 0 #7C3AED, 0 3px 12px rgba(40,60,120,.05);}
+    body.ny thead th{background:linear-gradient(180deg,#F8F1D9,#F0E5BE); color:#4A3B0A; border-bottom:1px solid #E3D49A;}
+    body.ny tbody tr:hover{background:#FBF8EC;}
+    body.ny .tag:not(.tag-english):not(.tag-arts):not(.tag-hindi){background:#FBF1CC; color:#7A5B0B;}
+    body.ny .kv .k{color:#6B6A8F;}
+    body.ny .mbar-on{background:linear-gradient(180deg,#E8C84F,#4F46E5) !important;}
+    body.ny .modal{box-shadow:inset 0 5px 0 0 #D4AF37, 0 20px 60px rgba(20,26,43,.25);}
+    body.ny .modal-head h2{background:linear-gradient(90deg,#0B1F4D,#8A6D1D); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+    body.ny .lock-card{box-shadow:inset 0 6px 0 0 #D4AF37, 0 24px 60px rgba(0,0,0,.35);}
   }
-
   @media print{
     .roll-report table{font-size:10.5px;}
     .roll-report th, .roll-report td{padding:5px 4px !important;}
@@ -428,7 +382,7 @@ const ARTS_SUBJECTS = [
 
 /* Version number helps you tell which copy of the file is the latest one
    when you have several floating around. */
-const APP_VERSION = "4.26.0";
+const APP_VERSION = "4.25.0";
 
 /* ---------------------------------------------------------------------
    PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
@@ -2644,4 +2598,4 @@ auth.onAuthStateChanged((user)=>{
 </script>
 </body>
 </html>
-<!-- VERSION 4.26.0 — bold night-sky New Year theme for the whole app, 1-10 January only -->
+<!-- VERSION 4.25.0 — New Year theme for the whole app, 1-10 January only -->
